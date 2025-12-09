@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PENYAJIAN DATA — TTS dengan Fitur Interaktif</title>
+  <style>
+    body{
+      font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg-color,#f6f7fb);
+      margin:0;display:flex;align-items:center;justify-content:center;
+      min-height:100vh;padding:24px;transition:background .4s;
+    }
+    .card{width:900px;max-width:95%;background:white;border-radius:12px;
+      box-shadow:0 8px 30px rgba(20,20,40,0.08);padding:18px}
+    h1{font-size:18px;margin:0 0 8px}
+    p.small{margin:6px 0 14px;color:#444;font-size:13px}
+    .frame-wrap{border:4px solid var(--frame-color,#111);margin:auto;display:block;transition:border-color .3s}
+    iframe{width:100%;height:680px;border:0;display:block}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:0;background:#111;color:#fff;font-weight:600;cursor:pointer}
+    .btn.secondary{background:#eee;color:#111}
+    .timer{font-weight:bold;margin-left:auto;font-size:14px}
+    .theme-picker{margin-left:8px}
+    #questionBox{margin-top:12px;padding:12px;background:#f8f8f8;border-left:4px solid #111;min-height:60px;border-radius:8px;font-size:14px;color:#333}
+    #gameBox{display:none;margin-bottom:16px;background:#fafafa;border-left:5px solid #0077ff;padding:12px;border-radius:10px}
+    #gameBox h3{margin:0 0 8px;color:#0077ff}
+    .bg-picker{margin-left:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>PENYAJIAN DATA — TTS (embed + fitur tambahan)</h1>
+    <p class="small">File ini menampilkan puzzle TTS dari CrosswordLabs dengan fitur tambahan di luar iframe.</p>
+
+    <div id="gameBox">
+      <h3>🎮 Mini Game: Pemanasan Penyajian Data</h3>
+      <p>Pilih jawaban yang benar!</p>
+      <div id="quizQuestion"></div>
+      <div id="quizOptions"></div>
+      <div id="quizFeedback" style="margin-top:8px;font-weight:bold;"></div>
+      <button class="btn" id="nextQuizBtn" style="margin-top:10px;display:none;">Soal Berikutnya</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="startBtn">▶️ Start</button>
+      <button class="btn secondary" id="restartBtn">🔁 Restart</button>
+      <button class="btn secondary" id="checkBtn">✅ Periksa Jawaban</button>
+      <label class="theme-picker">🎨 Tema:
+        <select id="themeSelect">
+          <option value="#111">Hitam</option>
+          <option value="#0077ff">Biru</option>
+          <option value="#28a745">Hijau</option>
+          <option value="#ff9800">Oranye</option>
+          <option value="#b80000">Merah</option>
+        </select>
+      </label>
+      <label class="bg-picker">🖌️ Latar:
+        <select id="bgSelect">
+          <option value="#f6f7fb">Abu Muda</option>
+          <option value="#fffaf0">Krem</option>
+          <option value="#eaf7ff">Biru Muda</option>
+          <option value="#f0fff4">Hijau Muda</option>
+          <option value="#fff0f5">Merah Muda</option>
+        </select>
+      </label>
+      <div class="timer" id="timer">⏱ 00:00</div>
+    </div>
+
+    <div class="frame-wrap" id="frameWrap">
+      <iframe src="https://crosswordlabs.com/embed/penyajian-data-8" title="PENYAJIAN DATA crossword" id="crosswordFrame"></iframe>
+    </div>
+
+    <div id="questionBox">🧩 Klik tabel untuk menampilkan soal di sini.</div>
+
+    <script>
+      // ========== SCRIPT ASLI (tidak diubah) ==========
+      let timerEl = document.getElementById('timer');
+      let seconds = 0, interval;
+      function formatTime(s){let m=Math.floor(s/60);let sec=s%60;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+      document.getElementById('startBtn').onclick=function(){
+        clearInterval(interval);
+        seconds=0;
+        interval=setInterval(()=>{seconds++;timerEl.textContent='⏱ '+formatTime(seconds)},1000);
+        alert('TTS dimulai! Selamat mengerjakan.');
+      };
+      document.getElementById('restartBtn').onclick=function(){
+        clearInterval(interval);
+        timerEl.textContent='⏱ 00:00';
+        seconds=0;
+        document.getElementById('crosswordFrame').src=document.getElementById('crosswordFrame').src;
+        alert('TTS direset (halaman dimuat ulang).');
+      };
+      document.getElementById('checkBtn').onclick=function(){
+        alert('⚠️ Tidak dapat memeriksa jawaban langsung dari iframe (Cross-Origin Policy). Gunakan fitur periksa di situs CrosswordLabs.');
+      };
+      document.getElementById('themeSelect').onchange=function(){
+        document.getElementById('frameWrap').style.borderColor=this.value;
+        document.getElementById('questionBox').style.borderLeftColor=this.value;
+      };
+      document.getElementById('crosswordFrame').onclick=function(){
+        showNextQuestion();
+      };
+
+      // ========== TAMBAHAN FITUR BARU ==========
+
+      // Ubah warna background
+      document.getElementById('bgSelect').onchange=function(){
+        document.body.style.setProperty('--bg-color',this.value);
+      };
+
+      // Data soal simulasi (karena iframe eksternal tidak bisa diakses)
+      const soalTTS = [
+        '1. Penyajian data dalam bentuk gambar batang disebut ...',
+        '2. Data yang disusun berdasarkan urutan waktu disebut ...',
+        '3. Diagram yang menggunakan lingkaran disebut ...',
+        '4. Tabel yang berisi banyak data disebut ...',
+        '5. Penyajian data yang menunjukkan naik turunnya sesuatu disebut ...'
+      ];
+      let indexSoal = 0;
+      function showNextQuestion(){
+        let box=document.getElementById('questionBox');
+        box.innerHTML='📘 Soal aktif: '+soalTTS[indexSoal];
+        indexSoal=(indexSoal+1)%soalTTS.length;
+      }
+
+      // Game interaktif penyajian data
+      const quizData=[
+        {
+          q:'Apa itu data?',
+          options:['Kumpulan fakta atau informasi','Gambar batang','Satuan waktu','Angka random'],
+          correct:0
+        },
+        {
+          q:'Bagaimana cara menyajikan data agar mudah dipahami?',
+          options:['Disembunyikan','Disajikan dalam bentuk tabel atau grafik','Dihapus','Dibacakan saja'],
+          correct:1
+        },
+        {
+          q:'Diagram lingkaran cocok untuk ...',
+          options:['Menunjukkan perbandingan bagian terhadap keseluruhan','Menunjukkan tren waktu','Menampilkan nilai tertinggi','Menentukan rata-rata'],
+          correct:0
+        }
+      ];
+      let quizIndex=0;
+      const quizBox=document.getElementById('gameBox');
+      const quizQuestion=document.getElementById('quizQuestion');
+      const quizOptions=document.getElementById('quizOptions');
+      const quizFeedback=document.getElementById('quizFeedback');
+      const nextBtn=document.getElementById('nextQuizBtn');
+
+      // Tampilkan game sebelum start
+      window.onload=function(){
+        quizBox.style.display='block';
+        showQuiz();
+      };
+
+      function showQuiz(){
+        let q=quizData[quizIndex];
+        quizQuestion.textContent=q.q;
+        quizOptions.innerHTML='';
+        q.options.forEach((opt,i)=>{
+          let b=document.createElement('button');
+          b.textContent=opt;
+          b.className='btn secondary';
+          b.style.margin='4px';
+          b.onclick=function(){
+            if(i===q.correct){
+              quizFeedback.textContent='✅ Benar!';
+              quizFeedback.style.color='#28a745';
+              nextBtn.style.display='inline-block';
+            }else{
+              quizFeedback.textContent='❌ Salah, coba lagi!';
+              quizFeedback.style.color='#b80000';
+            }
+          };
+          quizOptions.appendChild(b);
+        });
+      }
+
+      nextBtn.onclick=function(){
+        quizIndex++;
+        if(quizIndex<quizData.length){
+          quizFeedback.textContent='';
+          nextBtn.style.display='none';
+          showQuiz();
+        }else{
+          quizBox.style.display='none';
+          alert('🎉 Game selesai! Sekarang lanjut ke TTS Penyajian Data.');
+        }
+      };
+    </script>
+  </div>
+</body>
+</html>
